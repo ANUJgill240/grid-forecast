@@ -1,0 +1,88 @@
+name: Scheduled experiment
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 4 25 12 *'
+    - cron: '47 8 25 12 *'
+permissions:
+  contents: read
+concurrency:
+  group: scheduled-experiment
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.window.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: window
+        run: |
+          set -eu
+          if test -f EXPERIMENT.md; then exit 0; fi
+          now=$(date -u +%s)
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo mode=preview >> "$GITHUB_OUTPUT"
+          elif (( now >= 1798174020 && now < 1798260420 )); then
+            echo mode=publish >> "$GITHUB_OUTPUT"
+          fi
+  evaluate:
+    needs: gate
+    if: needs.gate.outputs.mode != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      HF_HUB_DISABLE_XET: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run the experiment and test the candidate
+        run: |
+          set -eu
+          cp .github/experiment/* .
+          python -m pip install -r requirements.txt
+          python -m pip install -r experiment-requirements.txt
+          python experiment.py
+          git restore model.joblib docs/results.js sample.json
+          python check.py
+          python -m unittest -v test_api
+          test -s EXPERIMENT.md
+          cat EXPERIMENT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          retention-days: 14
+          path: |
+            EXPERIMENT.md
+
+  publish:
+    needs: [gate, evaluate]
+    if: needs.gate.outputs.mode == 'publish' && github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: report
+          path: output
+      - name: Publish once without overwriting newer commits
+        run: |
+          set -eu
+          test ! -e EXPERIMENT.md
+          cp .github/experiment/* .
+          cp output/EXPERIMENT.md .
+
+          printf '\n## Further analysis\n\n[XGBoost and LSTM demand forecasts](EXPERIMENT.md) · [Reproduce the experiment](experiment.py)\n' >> README.md
+          git add README.md EXPERIMENT.md experiment.py experiment-requirements.txt
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish XGBoost and LSTM demand forecasts'
+          git push origin HEAD:main
