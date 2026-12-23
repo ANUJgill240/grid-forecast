@@ -48,3 +48,10 @@ assert all(np.isfinite(float(v)) for v in metrics.values())
 payload = dict(metrics=metrics, options=options)
 (out / 'results.js').write_text('const results = ' + json.dumps(payload, allow_nan=False, default=float) + ';', encoding='utf8')
 print(metrics)
+
+# Serving artifact
+import joblib
+bundle = (model, np.quantile(x[:-n], [0,1], axis=0))
+example = dict(last=4.2, previous=4.1, yesterday=4.4, last_week=4.3, workday=1, slot=15, temperature=18.0)
+joblib.dump(bundle, "model.joblib", compress=3)
+Path("sample.json").write_text(json.dumps(example, indent=2), encoding="utf8")
