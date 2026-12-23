@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid forecast · Anuj</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f1;color:#172b31;font:17px/1.6 system-ui;margin:0 auto;padding:28px 5vw;max-width:1080px}
+nav,#metrics{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid #b1bfba;padding-bottom:20px}
+nav,label,small{font:600 13px/1.5 monospace;letter-spacing:.05em;text-transform:uppercase}
+a{color:#086654}h1{font:normal clamp(42px,7vw,78px)/1 Georgia;letter-spacing:-.04em;margin:48px 0 14px}
+p{max-width:78ch}#metrics{margin:32px 0}strong{display:block;font-size:30px;letter-spacing:-1px}
+section{padding:clamp(18px,4vw,36px);background:#123d3b;color:white;border-radius:16px}
+select{display:block;width:100%;max-width:100%;padding:12px;font:inherit;border:none;border-radius:6px;margin:10px 0 24px}
+h2{line-height:1.2}section h2{color:#c4ef95}img{width:100%;border-radius:8px}footer{margin:36px 0;color:#526561}
+</style>
+<nav><a href="https://github.com/ANUJgill240">Anuj / ML</a><span>Experiment 02 of 06</span><a href="https://github.com/ANUJgill240/grid-forecast">Source code ↗</a></nav>
+<main><h1>Grid forecast</h1><p>Can a half-hour forecast beat the last observed demand?</p><div id="metrics"></div>
+<section><label for="choice">Holdout day</label><select id="choice"></select>
+<div aria-live="polite"><h2 id="headline"></h2><p id="detail"></p><img hidden id="pair" alt="Original photo on the left and color segmentation on the right"></div></section>
+<h2>How it works</h2><p>Use the Victoria electricity demand series from fpp2. Predict each next interval with lagged demand, time of day and workday status. Reserve the last 60 days for rolling one-step evaluation. Compare mean absolute error in GW.</p><p>Earlier actuals are available for every forecast. The reported error does not describe a full day forecast made in advance.</p>
+<footer>Precomputed results · <a href="https://github.com/ANUJgill240/grid-forecast#data-and-attribution">Dataset and credits</a></footer></main>
+<script src="results.js"></script><script>
+const get = id => document.getElementById(id);
+for(const [key,value] of Object.entries(results.metrics)){
+ const box=document.createElement('div'),num=document.createElement('strong');
+ num.textContent=value;box.append(num,key);get('metrics').append(box);
+}
+results.options.forEach(([name],i)=>get('choice').add(new Option(name,i)));
+function render(){
+ const [,headline,detail]=results.options[get('choice').selectedIndex];
+ get('headline').textContent=headline;
+ if(detail.endsWith('.jpg')){
+ get('pair').src=detail;get('pair').hidden=false;
+ get('detail').textContent='Original on the left · Segmented on the right';
+ }else get('detail').textContent=detail;
+}
+get('choice').onchange=render;render();
+</script></html>
