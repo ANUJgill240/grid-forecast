@@ -33,3 +33,7 @@ class ServiceTests(unittest.TestCase):
         with lock:
             flags.append(False)
         self.assertTrue(self.client.get("/metrics").json()["alert"])
+
+    def test_model_output(self):
+        data = self.client.post("/predict", json=sample).json()
+        self.assertTrue(0 < data["demand_gw"] < 20)
