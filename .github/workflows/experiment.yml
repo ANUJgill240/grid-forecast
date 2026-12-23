@@ -82,7 +82,7 @@ jobs:
           cp .github/experiment/* .
           cp output/EXPERIMENT.md .
 
-          printf '\n## Further analysis\n\n[XGBoost and LSTM demand forecasts](EXPERIMENT.md) � [Reproduce the experiment](experiment.py)\n' >> README.md
+          printf '\n## Further analysis\n\n[XGBoost and LSTM demand forecasts](EXPERIMENT.md) · [Reproduce the experiment](experiment.py)\n' >> README.md
           git add README.md EXPERIMENT.md experiment.py experiment-requirements.txt
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish XGBoost and LSTM demand forecasts'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish XGBoost and LSTM demand forecasts' -m 'Automated experiment run by GitHub Actions for Anuj’s portfolio. Code prepared with OpenAI Codex.' -m 'Co-authored-by: Anuj <170734537+ANUJgill240@users.noreply.github.com>'
           git push origin HEAD:main
