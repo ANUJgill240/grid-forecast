@@ -54,3 +54,7 @@ GitHub Actions validates the saved evaluation results, API responses, rejection 
 
 
 Anuj · Developed with assistance from OpenAI Codex.
+
+## Further analysis
+
+[XGBoost and LSTM demand forecasts](EXPERIMENT.md) · [Reproduce the experiment](experiment.py)
